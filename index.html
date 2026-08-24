@@ -285,6 +285,28 @@
   }
   footer a{color:var(--pink-deep); font-weight:700; text-decoration:none;}
   footer a:hover{text-decoration:underline;}
+
+  /* video preview modal */
+  .video-modal{
+    position:fixed; inset:0; background:rgba(20,12,16,0.88); z-index:100;
+    display:none; align-items:center; justify-content:center; padding:16px;
+  }
+  .video-modal.open{display:flex;}
+  .video-modal-box{width:100%; max-width:720px; border-radius:18px; overflow:hidden; background:#000;}
+  .video-modal-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+    padding:14px 16px; background:rgba(20,12,16,0.75); color:#fff;
+  }
+  .video-modal-title{font-size:16px; font-weight:800; line-height:1.35;}
+  .video-modal-actions{display:flex; gap:8px; flex-shrink:0;}
+  .vm-btn{
+    display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700;
+    background:rgba(255,255,255,0.14); color:#fff; border:none; border-radius:999px;
+    padding:8px 13px; cursor:pointer; text-decoration:none; white-space:nowrap; font-family:inherit;
+  }
+  .vm-btn:hover{background:rgba(255,255,255,0.24);}
+  .video-modal-frame{position:relative; width:100%; aspect-ratio:16/9; background:#000;}
+  .video-modal-frame iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
 </style>
 </head>
 <body>
@@ -368,7 +390,7 @@
           </li>
         </ul>
         <div class="item-list">
-          <a class="item lk-none" href="https://www.youtube.com/@SuperSimpleSongs" target="_blank" rel="noopener">
+          <a class="item lk-none" href="https://www.youtube.com/watch?v=HVYXHMY7wvo" target="_blank" rel="noopener" onclick="return openPreview(event,'HVYXHMY7wvo','슈퍼심플송 (Super Simple Songs)','https://www.youtube.com/@SuperSimpleSongs')">
             <div class="item-cover"><img src="images/simplesongs-thumb.jpg" alt="Super Simple Songs 썸네일" loading="lazy"></div>
             <div class="item-body">
               <div class="item-sub">흘려듣기</div>
@@ -396,7 +418,7 @@
             → 짧고 반복적인 대사로 듣기 적응에 효과적</li>
         </ul>
         <div class="item-list">
-          <a class="item lk-none" href="https://www.youtube.com/@PeppaPigOfficial" target="_blank" rel="noopener">
+          <a class="item lk-none" href="https://www.youtube.com/watch?v=cnpd24JYCpw" target="_blank" rel="noopener" onclick="return openPreview(event,'cnpd24JYCpw','페파피그 (Peppa Pig)','https://www.youtube.com/@PeppaPigOfficial')">
             <div class="item-cover"><img src="images/peppapig-thumb.jpg" alt="Peppa Pig 썸네일" loading="lazy"></div>
             <div class="item-body">
               <div class="item-sub">영어 영상</div>
@@ -405,7 +427,7 @@
               <span class="item-when">형아와 함께</span>
             </div>
           </a>
-          <a class="item lk-none" href="https://www.youtube.com/@Numberblocks" target="_blank" rel="noopener">
+          <a class="item lk-none" href="https://www.youtube.com/watch?v=yj5p0-uGR5U" target="_blank" rel="noopener" onclick="return openPreview(event,'yj5p0-uGR5U','넘버블럭스 (Numberblocks)','https://www.youtube.com/@Numberblocks')">
             <div class="item-cover"><img src="images/numberblocks-thumb.jpg" alt="Numberblocks 썸네일" loading="lazy"></div>
             <div class="item-body">
               <div class="item-sub">영어 영상</div>
@@ -684,6 +706,21 @@
   <div style="margin-top:9px;">© 2026 투빈맘 · <a href="https://www.instagram.com/2bin_mom/?hl=ko" target="_blank" rel="noopener">@2bin_mom</a></div>
 </footer>
 
+<div class="video-modal" id="videoModal" onclick="if(event.target===this) closePreview()">
+  <div class="video-modal-box">
+    <div class="video-modal-head">
+      <div class="video-modal-title" id="vmTitle"></div>
+      <div class="video-modal-actions">
+        <a class="vm-btn" id="vmOpenYoutube" href="#" target="_blank" rel="noopener">▶ 유튜브에서 열기</a>
+        <button type="button" class="vm-btn" onclick="closePreview()">닫기 ✕</button>
+      </div>
+    </div>
+    <div class="video-modal-frame">
+      <iframe id="vmIframe" src="" title="영상 미리보기" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
 <script>
 const STEP_IDS = ["step0","step1"];
 
@@ -747,6 +784,22 @@ function shareKakao(btn){
   btn.textContent = ok ? "✅ 링크 복사완료!" : "🔗 " + url;
   btn._timer = setTimeout(() => { btn.classList.remove("copied"); btn.textContent = "💬 카톡으로 공유"; }, ok ? 1800 : 4000);
 }
+
+function openPreview(evt, vid, title, url){
+  if (evt) evt.preventDefault();
+  document.getElementById("vmTitle").textContent = title;
+  document.getElementById("vmOpenYoutube").href = url;
+  document.getElementById("vmIframe").src = `https://www.youtube.com/embed/${vid}?autoplay=1`;
+  document.getElementById("videoModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  return false;
+}
+function closePreview(){
+  document.getElementById("videoModal").classList.remove("open");
+  document.getElementById("vmIframe").src = "";
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePreview(); });
 </script>
 </body>
 </html>
